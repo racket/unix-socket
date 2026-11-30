@@ -1,6 +1,7 @@
 #lang racket/base
 
 (require racket/file
+         racket/os
          rackunit)
 
 (provide
@@ -18,8 +19,10 @@
                        (lambda ()
                          (custodian-shutdown-all (current-custodian)))))))))
 
+;; The name is free again once the file is deleted, so include the
+;; process ID to keep another test run from picking the same one
 (define (make-temp-file-name)
-  (define tmp ((values make-temporary-file)))
+  (define tmp (make-temporary-file (format "rkttmp-~a-~~a" (getpid))))
   (delete-file tmp)
   tmp)
 

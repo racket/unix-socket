@@ -1,6 +1,7 @@
 #lang racket/base
 (require racket/port
          racket/file
+         racket/os
          rackunit
          racket/unix-socket
          (only-in racket/private/unix-socket-ffi platform)
@@ -38,6 +39,11 @@
 (unless unix-socket-available?
   (error "cannot test unix sockets; not supported"))
 
+;; Abstract-namespace socket names are shared by the whole machine, so
+;; include the process ID in them to let several test runs happen at once
+(define (abstract-name prefix)
+  (string->bytes/utf-8 (format "~a-~a" prefix (getpid))))
+
 
 ;; ============================================================
 ;; connect tests
@@ -74,7 +80,7 @@
     ;; Uses socat to create a simple unix domain socket server
     (call-in-custodian
      (lambda ()
-       (define name #"TestRacketABC")
+       (define name (abstract-name "TestRacketABC"))
        (define-values (ncprocess ncout ncin ncerr)
          (subprocess #f #f #f socat (format "ABSTRACT-LISTEN:~a" name) "STDIO"))
        (sleep 0.5)
@@ -125,7 +131,7 @@
 
 ;; Test Linux abstract name socket
 (when (eq? platform 'linux)
-  (combined-test #"\0TestRacketDEF"))
+  (combined-test (abstract-name "\0TestRacketDEF")))
 
 ;; ============================================================
 ;; Misc
