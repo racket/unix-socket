@@ -7,11 +7,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        racket-version: ["stable", "current"]
-        racket-variant: ["BC", "CS"]
+        include:
+          - racket-version: "stable"
+            racket-variant: "CS"
+          - racket-version: "current"
+            racket-variant: "CS"
+          # 8.17 is the last release with a BC installer for Linux
+          - racket-version: "8.17"
+            racket-variant: "BC"
     steps:
       - uses: actions/checkout@master
-      - uses: Bogdanp/setup-racket@v0.12
+      - uses: Bogdanp/setup-racket@v1.15
         with:
           architecture: x64
           distribution: full
